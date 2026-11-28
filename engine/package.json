@@ -1,0 +1,22 @@
+{
+  "name": "@ruse/engine",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test --import tsx test/*.test.ts"
+  },
+  "dependencies": {
+    "tldts": "^6.1.86"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "tsx": "^4.19.2",
+    "@types/node": "^20.17.10"
+  },
+  "files": [
+    "dist"
+  ]
+}

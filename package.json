@@ -1,0 +1,9 @@
+{
+  "name": "ruse",
+  "private": true,
+  "workspaces": ["engine", "web"],
+  "scripts": {
+    "test": "npm test -w @ruse/engine",
+    "bench": "cd bench && tsx run.mts live"
+  }
+}

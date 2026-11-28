@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+.next
+**/.next
+engine/dist
+.env*
+**/.env*
+scratch
+**/scratch
+**/scratch-*
+bench
+*.tsbuildinfo
+**/*.tsbuildinfo

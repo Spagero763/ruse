@@ -1,0 +1,62 @@
+version: "1"
+kind: miner
+protocol: generic
+id: 7713
+slug: ruse
+name: Ruse
+description: Brand-impersonation link checker. Reads the address itself, without loading the page, and says which brand a link pretends to be and who really owns the domain. Covers about 170 brands, including Nigerian banks, fintechs, telcos and stores. Combines lookalike and misspelled brand names, bait words, domain age and registrar from RDAP, the Tranco popularity list and the OpenPhish and Phishing Army feeds. Returns Safe, Suspicious, Malicious or Unknown with a one-line reason.
+base_url: https://ruse-ten.vercel.app
+
+auth:
+  type: none
+
+docs:
+  website: https://ruse-ten.vercel.app
+
+limitations:
+  - code: MAX_PARAM_SIZE
+    message: url must not exceed 2048 characters.
+    param: url
+    property: length
+    value_num: 2048
+    operator: lte
+
+semantics:
+  supported_intents:
+    - URL_SAFE_GENERAL
+  signal_mapping:
+    label_field: verdict
+    reason_field: summary
+
+endpoints:
+  - path: /url-safe
+    external_path: /url-safe
+    method: GET
+    description: Safety verdict for one URL. Returns url, verdict (Safe, Suspicious, Malicious or Unknown), detections, a one-line summary, the brand it impersonates and the signals behind the verdict. Text that cannot be read as a web address returns Unknown; a missing url returns HTTP 400.
+    intents:
+      - URL_SAFE_GENERAL
+    params:
+      query:
+        required:
+          - name: url
+            type: string
+            intents:
+              - URL_SAFE_GENERAL
+            description: The URL to check
+
+intent_mapping:
+  URL_SAFE_GENERAL:
+    endpoint: /url-safe
+    input:
+      url:
+        from: url
+    output:
+      url:
+        path: url
+      verdict:
+        path: verdict
+      detections:
+        path: detections
+        unit: "detections"
+      summary:
+        path: summary

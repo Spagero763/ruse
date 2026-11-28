@@ -1,0 +1,12 @@
+{
+  "phishing": 1171,
+  "legitimate": 400,
+  "sources": "Phishing.Database and Phishing Army",
+  "caughtAll": 37,
+  "brandedCount": 191,
+  "caughtImpersonation": 95.8,
+  "falseAlarm": 1.3,
+  "loginsFlagged": 0,
+  "logins": 30,
+  "date": "28 November"
+}
