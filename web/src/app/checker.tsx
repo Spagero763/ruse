@@ -225,7 +225,7 @@ export function Checker({ example }: { example?: Report }) {
                       Receipt
                     </a>
                   )}
-                  {disagree && <span style={{ flexBasis: "100%" }}>The network&apos;s top-ranked provider did not catch this one.</span>}
+                  {disagree && <span style={{ flexBasis: "100%" }}>The provider the network picked did not catch this one.</span>}
                 </>
               ) : (
                 <span>The Telegraph network did not answer in time. The verdict above is from Ruse alone.</span>
