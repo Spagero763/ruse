@@ -92,6 +92,7 @@ function Address({ report, instant }: { report: Report; instant?: boolean }) {
 export function Checker({ example }: { example?: Report }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
   const [opinion, setOpinion] = useState<Opinion | "pending" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,8 +104,8 @@ export function Checker({ example }: { example?: Report }) {
     if (!text) return;
     const id = ++run.current;
     setBusy(true);
+    setReading(true);
     setError(null);
-    setReport(null);
     setOpinion(null);
     try {
       const res = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: text }) });
@@ -112,6 +113,7 @@ export function Checker({ example }: { example?: Report }) {
       if (id !== run.current) return;
       if (!res.ok) throw new Error(body.error ?? "Something went wrong.");
       setReport(body as Report);
+      setReading(false);
       if ((body as Report).verdict === "Unknown") return;
       setOpinion("pending");
       const second = await fetch("/api/second-opinion", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: text }) })
@@ -119,7 +121,11 @@ export function Checker({ example }: { example?: Report }) {
         .catch(() => ({ ok: false, verdict: null, provider: null, costUsd: null, receipt: null }));
       if (id === run.current) setOpinion(second);
     } catch (e) {
-      if (id === run.current) setError(e instanceof Error ? e.message : "Something went wrong.");
+      if (id === run.current) {
+        setReport(null);
+        setReading(false);
+        setError(e instanceof Error ? e.message : "Something went wrong.");
+      }
     } finally {
       if (id === run.current) setBusy(false);
     }
@@ -135,8 +141,9 @@ export function Checker({ example }: { example?: Report }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const shown = report ?? (busy || error ? null : (example ?? null));
+  const shown = report ?? (error ? null : (example ?? null));
   const isExample = !report && Boolean(shown);
+  const stale = reading;
   const tone = shown ? TONE[shown.verdict] : null;
   const reasons = shown
     ? shown.verdict === "Safe"
@@ -166,7 +173,7 @@ export function Checker({ example }: { example?: Report }) {
           onChange={(e) => setValue(e.target.value)}
         />
         <button type="submit" disabled={busy || !value.trim()}>
-          {busy && !report ? "Checking" : "Check"}
+          {reading ? "Checking" : "Check"}
         </button>
       </form>
       <div className="tries">
@@ -189,7 +196,7 @@ export function Checker({ example }: { example?: Report }) {
 
       {isExample && <p className="example-tag">What a check looks like</p>}
       {shown && tone && (
-        <motion.div key={shown.url} className="result" initial={still || isExample ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} aria-live="polite">
+        <motion.div key={shown.url} className="result" aria-busy={stale} initial={still || isExample ? false : { opacity: 0, y: 8 }} animate={{ opacity: stale ? 0.4 : 1, y: 0 }} transition={{ duration: 0.25 }} aria-live="polite">
           <div className="verdict">
             <span className={`chip ${tone.chip}`}>{tone.label}</span>
             <strong>{tone.line(shown)}</strong>
