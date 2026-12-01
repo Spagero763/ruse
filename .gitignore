@@ -12,7 +12,3 @@ bench/data/*
 !bench/data/holdout_b.json
 !bench/data/results-holdout_b-live.json
 bench/node_modules
-
-.vercel
-.claude
-CLAUDE.md
