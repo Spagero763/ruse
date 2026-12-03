@@ -29,6 +29,9 @@ const FREE_HOSTS = ["pages.dev", "workers.dev", "vercel.app", "netlify.app", "we
 
 const SHORT_TOKEN = 5;
 
+// Files that install or run something: fake bank-app APKs are the usual one.
+const PROGRAM = /\.(apk|xapk|apks|exe|scr|msi|bat|cmd|com|pif|jar|vbs|ps1|hta|lnk|dmg|pkg|iso)$/i;
+
 // Strings no one would pick as a name: long consonant runs or almost no vowels.
 export function gibberish(label: string): boolean {
   const s = label.toLowerCase().replace(/[^a-z]/g, "");
@@ -205,6 +208,11 @@ export function inspect(input: string): Inspection {
   if (/[a-z]\d|\d[a-z]/.test(sld) && sld.length > 6) add("mixed_digits", 4, "Digits mixed into the name");
   if (host.length > 50) add("long_host", 6, "Unusually long host name");
   if (/\.(html?|php|aspx?)$/i.test(u.pathname) && pathBait.length) add("form_page", 4, "Points at a script or page file with bait words");
+  let file = u.pathname.split("/").pop() ?? "";
+  try {
+    file = decodeURIComponent(file);
+  } catch {}
+  if (PROGRAM.test(file)) add("program_download", 35, `Downloads a program (${file}) instead of opening a page`);
 
   return out;
 }

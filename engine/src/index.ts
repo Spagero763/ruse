@@ -18,7 +18,7 @@ export interface Report {
   anatomy: Anatomy | null;
 }
 
-const PLANTED = new Set(["brand_in_subdomain", "brand_domain_in_subdomain", "brand_in_path", "bait_words_path", "random_label", "date_in_host"]);
+const PLANTED = new Set(["brand_in_subdomain", "brand_domain_in_subdomain", "brand_in_path", "bait_words_path", "random_label", "date_in_host", "program_download"]);
 
 const IMPERSONATION = new Set(["homoglyph", "brand_suffix_swap", "brand_leet", "brand_in_domain", "typosquat", "brand_domain_in_subdomain", "brand_in_subdomain", "brand_path_on_ip"]);
 

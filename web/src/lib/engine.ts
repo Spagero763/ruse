@@ -3,9 +3,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { check, type Blocklist, type LiveContext, type Report } from "@ruse/engine";
 
-const FEEDS: { name: string; url: string; kind: "urls" | "hosts" }[] = [
+// URLhaus's own exports need a key since Oct; malware-filter mirrors the online list as host or host/path.
+const FEEDS: { name: string; url: string; kind: "urls" | "hosts" | "paths" }[] = [
   { name: "OpenPhish", url: "https://openphish.com/feed.txt", kind: "urls" },
   { name: "Phishing Army", url: "https://phishing.army/download/phishing_army_blocklist.txt", kind: "hosts" },
+  { name: "URLhaus", url: "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-online.txt", kind: "paths" },
 ];
 const REFRESH_MS = 30 * 60_000;
 
@@ -25,12 +27,18 @@ async function fetchFeed(f: (typeof FEEDS)[number]): Promise<Blocklist | null> {
   try {
     const res = await fetch(f.url, { signal: AbortSignal.timeout(8000), headers: { "user-agent": "ruse-link-check/0.1" } });
     if (!res.ok) return null;
-    const lines = (await res.text()).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+    const lines = (await res.text()).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && !l.startsWith("!"));
     const hosts = new Set<string>();
     const urls = new Set<string>();
     for (const l of lines) {
       if (f.kind === "hosts") hosts.add(l.toLowerCase());
-      else {
+      else if (f.kind === "paths") {
+        const e = l.replace(/^\|\|/, "").replace(/\^?(\$.*)?$/, "");
+        if (!e || /[*|]/.test(e)) continue;
+        const slash = e.indexOf("/");
+        if (slash < 0) hosts.add(e.toLowerCase());
+        else for (const s of ["http://", "https://"]) urls.add(s + e.slice(0, slash).toLowerCase() + e.slice(slash));
+      } else {
         urls.add(l);
         try {
           const u = new URL(l);

@@ -98,3 +98,15 @@ test("text helpers", () => {
   assert.equal(editDistance("uniswaap", "uniswap"), 1);
   assert.equal(editDistance("paypla", "paypal"), 1);
 });
+
+test("a link that downloads a program is flagged", async () => {
+  const apk = await check("https://gtb-update.net/files/GTWorld.apk");
+  assert.ok(apk.signals.some((s) => s.code === "program_download"));
+  assert.notEqual(apk.verdict, "Safe");
+  const r = inspect("http://malware.wicar.org/data/eicar.com");
+  assert.ok(r.signals.some((s) => s.code === "program_download"));
+  assert.ok(await flagged("http://old-site.org/x/setup.exe", { lists: [] }));
+  assert.equal((await check("https://play.google.com/store/apps/details?id=com.gtbank.gtworldv1")).verdict, "Safe");
+  assert.equal((await check("https://www.example.org/report.pdf")).signals.some((s) => s.code === "program_download"), false);
+  assert.equal((await check("https://site.ng/%E0%A4%A")).verdict === "Unknown", false);
+});

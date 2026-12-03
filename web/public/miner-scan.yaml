@@ -1,0 +1,59 @@
+version: "1"
+kind: miner
+protocol: generic
+id: 7714
+slug: ruse-scan
+name: Ruse Scan
+description: Is this link safe to open? Reads the address itself, without loading the page. Flags pages that copy one of about 170 brands (Nigerian banks, fintechs, telcos and stores among them), links that download a program such as a fake bank-app APK, and links listed by OpenPhish, Phishing Army or URLhaus. Adds domain age and registrar from RDAP and the Tranco popularity list. Answers safe true only when nothing points to phishing or malware, with the verdict and a one-line reason.
+base_url: https://ruse-ten.vercel.app
+
+auth:
+  type: none
+
+docs:
+  website: https://ruse-ten.vercel.app
+
+limitations:
+  - code: MAX_PARAM_SIZE
+    message: url must not exceed 2048 characters.
+    param: url
+    property: length
+    value_num: 2048
+    operator: lte
+
+semantics:
+  supported_intents:
+    - URL_SCAN_VERDICT
+  signal_mapping:
+    label_field: verdict
+    reason_field: summary
+
+endpoints:
+  - path: /url-scan
+    external_path: /url-scan
+    method: GET
+    description: Whether one URL is safe to open. Returns url, safe (true only for a Safe verdict), verdict (Safe, Suspicious, Malicious or Unknown), a one-line summary, the brand it impersonates and the signals behind the verdict. Text that cannot be read as a web address returns safe false with verdict Unknown; a missing url returns HTTP 400.
+    intents:
+      - URL_SCAN_VERDICT
+    params:
+      query:
+        required:
+          - name: url
+            type: string
+            intents:
+              - URL_SCAN_VERDICT
+            description: The URL to check
+
+intent_mapping:
+  URL_SCAN_VERDICT:
+    endpoint: /url-scan
+    input:
+      url:
+        from: url
+    output:
+      safe:
+        path: safe
+      verdict:
+        path: verdict
+      summary:
+        path: summary
