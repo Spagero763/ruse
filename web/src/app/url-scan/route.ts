@@ -15,10 +15,17 @@ export async function GET(req: NextRequest) {
     return Response.json({ url: url.slice(0, 2048), safe: false, verdict: "Unknown", summary: "The url is longer than 2048 characters." }, { status: 400 });
   }
   const r = await checkUrl(url);
+  const safe = r.verdict === "Safe";
+  const answer = safe
+    ? `Yes, ${r.url} looks safe to open. ${r.summary}`
+    : r.verdict === "Unknown"
+      ? `No, ${url} cannot be confirmed safe: it is not a readable web address.`
+      : `No, do not open ${r.url}. ${r.summary}`;
   return Response.json(
     {
+      answer,
       url: r.url,
-      safe: r.verdict === "Safe",
+      safe,
       verdict: r.verdict,
       summary: r.summary,
       impersonates: r.impersonates,
